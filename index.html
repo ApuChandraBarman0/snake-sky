@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sky Snake — A serene, sky-themed HTML5 Snake game built for GitHub Pages." />
+  <title>Sky Snake — Cloud Arcade</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%23bae6fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 44c6 0 9-4 9-9s4-9 10-9h9' fill='none' stroke='%23059669' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='26' r='6' fill='%2310b981'/%3E%3Ccircle cx='48' cy='24' r='1.6' fill='%23fff'/%3E%3Cpath d='M19 19l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.3-4.4 2.3.8-5-3.6-3.5 5-.7z' fill='%23fde047'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative Sky Backdrop -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+  </div>
+
+  <main class="app-shell">
+    <section class="game-card" aria-label="Sky Snake Game">
+      <header class="hud">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <span class="badge-dot"></span>
+          </div>
+          <div>
+            <h1 class="title">Sky Snake</h1>
+            <p class="subtitle" id="phaseLabel">Morning Breeze</p>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="stat-pill" aria-label="Current score">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="scoreValue">0</span>
+          </div>
+          <div class="stat-pill" aria-label="Best score">
+            <span class="stat-label">Best</span>
+            <span class="stat-value" id="bestValue">0</span>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="soundToggle"
+            aria-label="Toggle sound effects"
+            title="Toggle sound"
+          >
+            <svg class="icon-svg" id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-svg hidden" id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="pauseBtn"
+            aria-label="Pause or resume game"
+            title="Pause (Space / P)"
+            disabled
+          >
+            <svg class="icon-svg" id="pauseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg class="icon-svg hidden" id="playIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 3 20 12 6 21 6 3"></polygon>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas
+          id="gameCanvas"
+          width="520"
+          height="520"
+          aria-label="Sky Snake playfield"
+        ></canvas>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="startOverlay">
+          <div class="overlay-card">
+            <div class="hero-emblem" aria-hidden="true">☁️✨</div>
+            <h2>Soar Through the Sky</h2>
+            <p class="overlay-desc">
+              Guide the sky serpent through drifting clouds, catch glowing stars, and grow longer without crashing.
+            </p>
+
+            <div class="settings-grid">
+              <div class="setting-group">
+                <span class="setting-label">Sky Edges</span>
+                <div class="segmented" role="group" aria-label="Border mode">
+                  <button type="button" class="seg-btn active" data-border="walls">Cloud Walls</button>
+                  <button type="button" class="seg-btn" data-border="wrap">Open Sky</button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <span class="setting-label">Wind Speed</span>
+                <div class="segmented" role="group" aria-label="Game speed">
+                  <button type="button" class="seg-btn" data-speed="gentle">Gentle</button>
+                  <button type="button" class="seg-btn active" data-speed="breeze">Breeze</button>
+                  <button type="button" class="seg-btn" data-speed="gale">Gale</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="startBtn">
+              Start Flying
+            </button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="overlay-card compact">
+            <div class="hero-emblem" aria-hidden="true">🌤️</div>
+            <h2>Resting on a Cloud</h2>
+            <p class="overlay-desc">Take a breath. Press Space or Resume to continue.</p>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="resumeBtn">Resume</button>
+              <button type="button" class="secondary-btn" id="restartFromPauseBtn">Restart</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over / Victory Overlay -->
+        <div class="overlay hidden" id="endOverlay">
+          <div class="overlay-card compact">
+            <div class="hero-emblem" id="endEmblem" aria-hidden="true">🌟</div>
+            <h2 id="endTitle">Flight Complete!</h2>
+            <p class="new-record hidden" id="newRecordBadge">New Sky Record!</p>
+
+            <div class="summary-stats">
+              <div class="summary-item">
+                <span class="summary-label">Final Score</span>
+                <strong class="summary-num" id="finalScore">0</strong>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Stars Caught</span>
+                <strong class="summary-num" id="starsCaught">0</strong>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="playAgainBtn">Play Again</button>
+              <button type="button" class="secondary-btn" id="menuBtn">Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch D-Pad for Mobile / Touch Screens -->
+      <div class="touch-controls" id="touchControls" aria-label="Touch directional pad">
+        <div class="dpad">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">◀</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">▼</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">▶</button>
+        </div>
+      </div>
+
+      <footer class="controls-hint">
+        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> to steer</span>
+        <span class="dot-sep" aria-hidden="true">•</span>
+        <span><kbd>Space</kbd> to pause</span>
+        <span class="dot-sep" aria-hidden="true">•</span>
+        <span>Swipe on touchscreens</span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
